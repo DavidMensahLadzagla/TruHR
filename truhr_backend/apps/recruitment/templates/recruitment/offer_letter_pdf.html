@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Offer Letter — {{ candidate_name }}</title>
+    <style>
+        @page {
+            size: A4;
+            margin: 2cm 2.5cm;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+            font-size: 11pt;
+            color: #1a1a1a;
+            line-height: 1.6;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            border-bottom: 3px solid {{ primary_color }};
+            padding-bottom: 16px;
+            margin-bottom: 28px;
+        }
+
+        .company-block { flex: 1; }
+
+        .company-name {
+            font-size: 20pt;
+            font-weight: bold;
+            color: {{ primary_color }};
+            margin-bottom: 4px;
+        }
+
+        .company-meta {
+            font-size: 8.5pt;
+            color: #666;
+            line-height: 1.4;
+        }
+
+        .logo {
+            max-height: 60px;
+            max-width: 150px;
+            object-fit: contain;
+        }
+
+        .date-block {
+            font-size: 10pt;
+            color: #555;
+            margin-bottom: 28px;
+        }
+
+        .recipient-block {
+            margin-bottom: 28px;
+        }
+
+        .recipient-name {
+            font-weight: bold;
+            font-size: 12pt;
+        }
+
+        h1.offer-title {
+            font-size: 16pt;
+            font-weight: bold;
+            color: {{ primary_color }};
+            margin-bottom: 20px;
+            margin-top: 4px;
+        }
+
+        .opening-para {
+            margin-bottom: 20px;
+        }
+
+        .details-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+        }
+
+        .details-table td {
+            padding: 8px 12px;
+            border: 1px solid #e0e0e0;
+            font-size: 10.5pt;
+            vertical-align: top;
+        }
+
+        .details-table td:first-child {
+            width: 35%;
+            font-weight: bold;
+            background-color: #f8f8f8;
+            color: #333;
+        }
+
+        .section-heading {
+            font-size: 11pt;
+            font-weight: bold;
+            color: {{ primary_color }};
+            margin-top: 22px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e0e0e0;
+            padding-bottom: 4px;
+        }
+
+        .section-body {
+            font-size: 10.5pt;
+            color: #333;
+            white-space: pre-wrap;
+        }
+
+        .signature-section {
+            margin-top: 40px;
+            page-break-inside: avoid;
+        }
+
+        .sig-grid {
+            display: flex;
+            gap: 60px;
+        }
+
+        .sig-block { flex: 1; }
+
+        .sig-line {
+            border-bottom: 1px solid #333;
+            height: 40px;
+            margin-bottom: 6px;
+        }
+
+        .sig-label {
+            font-size: 9pt;
+            color: #555;
+        }
+
+        .footer {
+            position: fixed;
+            bottom: 1cm;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 8pt;
+            color: #999;
+            border-top: 1px solid #e0e0e0;
+            padding-top: 6px;
+        }
+
+        .confidential {
+            font-size: 8pt;
+            color: #999;
+            font-style: italic;
+            margin-top: 28px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <div class="company-block">
+            <div class="company-name">{{ org_name }}</div>
+            <div class="company-meta">{{ org_address }}</div>
+        </div>
+        {% if org_logo_url %}
+        <img src="{{ org_logo_url }}" alt="{{ org_name }}" class="logo" />
+        {% endif %}
+    </div>
+
+    <!-- Date -->
+    <div class="date-block">{{ issue_date }}</div>
+
+    <!-- Recipient -->
+    <div class="recipient-block">
+        <div class="recipient-name">{{ candidate_name }}</div>
+    </div>
+
+    <!-- Title -->
+    <h1 class="offer-title">Letter of Offer — {{ job_title }}</h1>
+
+    <!-- Opening -->
+    <p class="opening-para">
+        Dear {{ candidate_first_name }},<br><br>
+        We are delighted to extend this offer of employment to you for the position of
+        <strong>{{ job_title }}</strong> at {{ org_name }}. We are confident that your skills
+        and experience will make a valuable contribution to our team.
+    </p>
+
+    <!-- Offer Details -->
+    <table class="details-table">
+        <tr>
+            <td>Position</td>
+            <td>{{ job_title }}</td>
+        </tr>
+        {% if position_title %}
+        <tr>
+            <td>Grade / Level</td>
+            <td>{{ position_title }}</td>
+        </tr>
+        {% endif %}
+        <tr>
+            <td>Start Date</td>
+            <td>{{ start_date }}</td>
+        </tr>
+        <tr>
+            <td>Gross Salary</td>
+            <td>{{ currency }} {{ salary }}</td>
+        </tr>
+        {% if expiry_date %}
+        <tr>
+            <td>Offer Expires</td>
+            <td>{{ expiry_date }}</td>
+        </tr>
+        {% endif %}
+    </table>
+
+    <!-- Benefits -->
+    {% if benefits %}
+    <div class="section-heading">Benefits & Perks</div>
+    <div class="section-body">{{ benefits }}</div>
+    {% endif %}
+
+    <!-- Custom Terms -->
+    {% if custom_terms %}
+    <div class="section-heading">Additional Terms & Conditions</div>
+    <div class="section-body">{{ custom_terms }}</div>
+    {% endif %}
+
+    <!-- Acceptance Instruction -->
+    <div class="section-heading">How to Accept</div>
+    <p class="section-body">
+        To accept this offer, please sign and return a copy of this letter by
+        {% if expiry_date %}{{ expiry_date }}{% else %}the stated deadline{% endif %}.
+        This offer is conditional on successful completion of any background checks and
+        reference verifications required by {{ org_name }}.
+    </p>
+
+    <!-- Signatures -->
+    <div class="signature-section">
+        <div class="sig-grid">
+            <div class="sig-block">
+                <div class="sig-line"></div>
+                <div class="sig-label">
+                    Authorised Signatory<br>
+                    {{ org_name }}<br>
+                    {% if approved_by_name %}{{ approved_by_name }}{% endif %}
+                </div>
+            </div>
+            <div class="sig-block">
+                <div class="sig-line"></div>
+                <div class="sig-label">
+                    Candidate Signature<br>
+                    {{ candidate_name }}<br>
+                    Date: ________________________
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <p class="confidential">
+        This document is confidential and intended solely for {{ candidate_name }}.
+    </p>
+
+    <div class="footer">{{ org_name }} &bull; Offer Letter &bull; {{ issue_date }}</div>
+</body>
+</html>
